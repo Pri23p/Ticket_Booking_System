@@ -72,6 +72,7 @@ func main() {
 	}
 
 	// Initialize Handlers with Component-specific Loggers
+	rootHandler := handlers.NewRootHandler()
 	healthHandler := handlers.NewHealthHandler()
 	authHandler := handlers.NewAuthHandler(userRepo, logger.With("component", "auth"))
 	ticketHandler := handlers.NewTicketHandler(ticketRepo, logger.With("component", "tickets"))
@@ -80,6 +81,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	// Public routes
+	mux.Handle("GET /", rootHandler)
 	mux.Handle("GET /health", healthHandler)
 	mux.HandleFunc("POST /auth/register", authHandler.Register)
 	mux.HandleFunc("POST /auth/login", authHandler.Login)

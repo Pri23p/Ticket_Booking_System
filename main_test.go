@@ -55,6 +55,7 @@ func setupTestServer(t *testing.T, dbType string) (*httptest.Server, func()) {
 
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil)) // Discard logs during tests
 
+	rootHandler := handlers.NewRootHandler()
 	healthHandler := handlers.NewHealthHandler()
 	authHandler := handlers.NewAuthHandler(userRepo, logger)
 	ticketHandler := handlers.NewTicketHandler(ticketRepo, logger)
@@ -62,6 +63,7 @@ func setupTestServer(t *testing.T, dbType string) (*httptest.Server, func()) {
 	mux := http.NewServeMux()
 
 	// Public routes
+	mux.Handle("GET /", rootHandler)
 	mux.Handle("GET /health", healthHandler)
 	mux.HandleFunc("POST /auth/register", authHandler.Register)
 	mux.HandleFunc("POST /auth/login", authHandler.Login)
@@ -102,6 +104,38 @@ func TestHealthCheck(t *testing.T) {
 
 			if body["status"] != "ok" {
 				t.Errorf("expected status 'ok'; got '%v'", body["status"])
+			}
+		})
+	}
+}
+
+func TestRootEndpoint(t *testing.T) {
+	for _, dbType := range []string{"memory", "sqlite"} {
+		t.Run(dbType, func(t *testing.T) {
+			ts, cleanup := setupTestServer(t, dbType)
+			defer cleanup()
+
+			res, err := http.Get(ts.URL + "/")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer res.Body.Close()
+
+			if res.StatusCode != http.StatusOK {
+				t.Errorf("expected status OK; got %v", res.Status)
+			}
+
+			var body map[string]string
+			if err := json.NewDecoder(res.Body).Decode(&body); err != nil {
+				t.Fatal(err)
+			}
+
+			if body["message"] != "Ticket System API is running" {
+				t.Errorf("expected root message; got '%v'", body["message"])
+			}
+
+			if body["health"] != "/health" {
+				t.Errorf("expected health path '/health'; got '%v'", body["health"])
 			}
 		})
 	}
