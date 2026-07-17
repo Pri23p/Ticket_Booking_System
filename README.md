@@ -264,11 +264,9 @@ Use `DB_TYPE=memory` for free hosting if the platform has an ephemeral filesyste
 
 ### Submission URLs
 
-Fill these after deployment:
-
-- GitHub Repository: `https://github.com/<your-username>/<your-repo>`
-- Deployed Base URL: `https://<your-service>.onrender.com`
-- Public Health URL: `https://<your-service>.onrender.com/health`
+- GitHub Repository: `https://github.com/Pri23p/Ticket_Booking_System`
+- Deployed Base URL: `https://ticket-booking-system-g1n7.onrender.com`
+- Public Health URL: `https://ticket-booking-system-g1n7.onrender.com/health`
 
 ## Testing
 
